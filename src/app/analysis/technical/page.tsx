@@ -4,7 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ComposedChart, Bar, Area } from "recharts"
-import { RefreshCw, Wifi, WifiOff } from "lucide-react"
+import { RefreshCw } from "lucide-react"
+import { DataSourceIndicator, DataSourceBadge } from "@/components/fno/data-source-indicator"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export default function TechnicalPage() {
   const [symbol, setSymbol] = useState("NIFTY")
@@ -39,32 +41,32 @@ export default function TechnicalPage() {
     }
   }, [symbol, autoRefresh])
 
-  if (!data) return <div className="container mx-auto p-6">Loading real-time technical analysis from Yahoo Finance + NSE...</div>
+  if (!data) return <div className="container mx-auto p-6 space-y-4"><Skeleton className="h-20 w-full" /><Skeleton className="h-96 w-full" /></div>
 
   const indicators = data.indicators
   const isLive = data.source === "LIVE"
 
   return (
     <div className="container mx-auto p-4 md:p-6 space-y-6 pb-20">
+      <DataSourceIndicator source={data.source} timestamp={data.timestamp || lastUpdate?.toISOString()} symbol={symbol} />
+
       <div className="flex flex-col md:flex-row justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-3">
-            Technical Analysis — {symbol} — Live
-            <Badge variant={isLive ? "default" : "demo"} className={isLive ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" : ""}>
-              {isLive ? <><Wifi className="h-3 w-3 mr-1" />LIVE</> : <><WifiOff className="h-3 w-3 mr-1" />DEMO</>}
-            </Badge>
-            {lastUpdate && <Badge variant="outline" className="text-[10px]">{lastUpdate.toLocaleTimeString()} • Auto 30s</Badge>}
+            Technical Analysis — {symbol}
+            <DataSourceBadge source={data.source} timestamp={lastUpdate?.toISOString()} />
+            {lastUpdate && <Badge variant="outline" className="text-[10px] font-mono">{lastUpdate.toLocaleTimeString()} • Auto 30s</Badge>}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground font-mono text-xs">
             Price: {data.quote.ltp} • Trend: {indicators.trend} • RSI: {indicators.rsi?.toFixed(1)} • 
-            Source: {data.source} • Yahoo Finance live candles • {data.chartData?.length} candles
+            Source: {data.source} • Yahoo live candles • {data.chartData?.length} candles • {isLive ? "Live" : "Fallback demo"}
           </p>
         </div>
         <div className="flex gap-2 flex-wrap items-center">
           <Button variant="outline" size="sm" onClick={load}><RefreshCw className="h-3 w-3 mr-1" />Refresh</Button>
-          <Button variant={autoRefresh ? "default" : "outline"} size="sm" onClick={() => setAutoRefresh(!autoRefresh)}>{autoRefresh ? "Live ON" : "Live OFF"}</Button>
+          <Button variant={autoRefresh ? "default" : "outline"} size="sm" onClick={() => setAutoRefresh(!autoRefresh)}>{autoRefresh ? "● Live ON" : "Live OFF"}</Button>
           {["NIFTY", "BANKNIFTY", "RELIANCE", "TCS"].map(s => (
-            <Button key={s} variant={symbol === s ? "default" : "outline"} size="sm" onClick={() => setSymbol(s)}>{s}</Button>
+            <Button key={s} variant={symbol === s ? "default" : "outline"} size="sm" className="font-mono h-8" onClick={() => setSymbol(s)}>{s}</Button>
           ))}
         </div>
       </div>

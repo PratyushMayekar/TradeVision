@@ -38,14 +38,13 @@ export class RealMarketDataProvider implements MarketDataProvider {
         const result = await this.nseProvider.getMarketOverview()
         if (result.indices.length > 0) {
           this.recordNSESuccess()
-          return result
+          return { ...result, source: "LIVE" as const }
         }
       } catch (e) {
-        console.warn("Real provider: NSE overview failed, using demo fallback")
         this.recordNSEFailure()
       }
     }
-    
+    // FALLBACK DEMO - clearly labeled, never called LIVE
     const demo = await this.demoProvider.getMarketOverview()
     return { ...demo, source: "DEMO" as const, timestamp: new Date().toISOString() }
   }

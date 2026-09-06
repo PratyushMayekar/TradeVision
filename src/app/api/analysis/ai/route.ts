@@ -185,8 +185,8 @@ export async function GET(req: NextRequest) {
       
       const confidence = Math.max(bullishProb, bearishProb, sidewaysProb)
       
-      // Determine source label based on data source
-      const dataSource = chain.source === "LIVE" ? "LIVE_REAL" : "LIVE_HYBRID"
+      // Truthful source labeling: only LIVE if real NSE, else DEMO (never LIVE_HYBRID)
+      const truthfulSource = chain.source === "LIVE" ? "LIVE" : "DEMO"
       
       mlResult = {
         direction,
@@ -197,12 +197,12 @@ export async function GET(req: NextRequest) {
           sideways: Number((sidewaysProb * 100).toFixed(1)),
         },
         features: factors.sort((a, b) => b.importance - a.importance),
-        modelVersion: mlAvailable ? "rf-v1.0-live" : "ai-v2.0-realtime",
+        modelVersion: mlAvailable ? "rf-v1.0-live" : "heuristic-v2.0-realtime",
         timestamp: new Date().toISOString(),
         horizon: "Next trading session",
         riskLevel: confidence > 0.7 ? "LOW" : confidence > 0.5 ? "MEDIUM" : "HIGH",
-        explanation: `Real-time AI analysis for ${symbol} at ${quote.ltp}. Model suggests ${direction} bias based on ${factors.length} live factors. RSI ${rsi.toFixed(1)}, PCR ${pcr.toFixed(2)}, price ${priceVsSMA > 0 ? "above" : "below"} SMA, MACD ${macdBullish ? "bullish" : "bearish"}. ${chain.source === "LIVE" ? "Live NSE data" : "Real-time market data"} used. This is a model output, not financial advice.`,
-        source: dataSource,
+        explanation: `Real-time analysis for ${symbol} at ₹${quote.ltp}. ${truthfulSource === "LIVE" ? "Live NSE data" : "Fallback demo data (NSE unavailable)"} used. Model suggests ${direction} bias based on ${factors.length} factors: RSI ${rsi.toFixed(1)}, PCR ${pcr.toFixed(2)}, price ${priceVsSMA > 0 ? "above" : "below"} SMA20 (${(priceVsSMA*100).toFixed(2)}%), MACD ${macdBullish ? "bullish" : "bearish"}. Call OI ${(chain.rows.reduce((a,r)=>a+(r.call?.oi||0),0)/1e6).toFixed(1)}M, Put OI ${(chain.rows.reduce((a,r)=>a+(r.put?.oi||0),0)/1e6).toFixed(1)}M. This is model output, not financial advice. Educational only.`,
+        source: truthfulSource,
         mlAvailable,
       }
     }

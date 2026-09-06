@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -245,6 +245,25 @@ export default function LearnPage() {
   const [selectedCategory, setSelectedCategory] = useState("All")
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null)
   const [completedLessons, setCompletedLessons] = useState<Set<string>>(new Set())
+  const [mounted, setMounted] = useState(false)
+
+  // Load progress from localStorage - real persistence
+  useEffect(() => {
+    setMounted(true)
+    const saved = localStorage.getItem("tradevision-learn-progress")
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved)
+        setCompletedLessons(new Set(parsed))
+      } catch {}
+    }
+  }, [])
+
+  // Save progress
+  useEffect(() => {
+    if (!mounted) return
+    localStorage.setItem("tradevision-learn-progress", JSON.stringify([...completedLessons]))
+  }, [completedLessons, mounted])
 
   const filteredLessons = lessons.filter(lesson => {
     const matchesSearch = lesson.title.toLowerCase().includes(search.toLowerCase()) || 

@@ -5,7 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { formatNumber } from "@/lib/utils"
-import { RefreshCw, Wifi, WifiOff } from "lucide-react"
+import { RefreshCw } from "lucide-react"
+import { DataSourceIndicator, DataSourceBadge } from "@/components/fno/data-source-indicator"
+import { Skeleton } from "@/components/ui/skeleton"
 
 function OptionChainContent() {
   const searchParams = useSearchParams()
@@ -60,38 +62,38 @@ function OptionChainContent() {
     return true
   }) || []
 
-  if (loading) return <div className="container mx-auto p-6">Loading live option chain from NSE...</div>
+  if (loading) return <div className="container mx-auto p-6 space-y-4"><Skeleton className="h-20 w-full" /><Skeleton className="h-96 w-full" /></div>
 
   const isLive = chain?.source === "LIVE"
 
   return (
     <div className="container mx-auto p-4 md:p-6 space-y-4 pb-20">
+      <DataSourceIndicator source={chain?.source || "DEMO"} timestamp={chain?.timestamp || lastUpdate?.toISOString()} symbol={symbol} />
+
       <div className="flex flex-col md:flex-row justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-3">
-            Option Chain — {symbol} — Live
-            <Badge variant={isLive ? "default" : "demo"} className={isLive ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20" : ""}>
-              {isLive ? <><Wifi className="h-3 w-3 mr-1" />LIVE NSE</> : <><WifiOff className="h-3 w-3 mr-1" />DEMO</>}
-            </Badge>
-            {lastUpdate && <Badge variant="outline" className="text-[10px]">{lastUpdate.toLocaleTimeString()} • Auto 30s</Badge>}
+            Option Chain — {symbol}
+            <DataSourceBadge source={chain?.source || "DEMO"} timestamp={lastUpdate?.toISOString()} />
+            {lastUpdate && <Badge variant="outline" className="text-[10px] font-mono">{lastUpdate.toLocaleTimeString()} • Auto 30s</Badge>}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Spot: {chain?.spotPrice} • Expiry: {chain?.expiry} • {chain?.source} • {chain?.rows?.length} strikes • 
-            {isLive ? " Real NSE data" : " Demo fallback when NSE unavailable"} • Last: {lastUpdate?.toLocaleTimeString()}
+          <p className="text-sm text-muted-foreground font-mono text-xs">
+            Spot: {chain?.spotPrice} • Expiry: {chain?.expiry} • Source: {chain?.source} • {chain?.rows?.length} strikes • 
+            {isLive ? " Live NSE" : " Fallback demo (NSE unavailable)"} • Last: {lastUpdate?.toLocaleTimeString()}
           </p>
         </div>
         <div className="flex gap-2 flex-wrap items-center">
           <Button variant="outline" size="sm" onClick={() => load(false)}><RefreshCw className="h-3 w-3 mr-1" />Refresh</Button>
-          <Button variant={autoRefresh ? "default" : "outline"} size="sm" onClick={() => setAutoRefresh(!autoRefresh)}>{autoRefresh ? "Live ON" : "Live OFF"}</Button>
+          <Button variant={autoRefresh ? "default" : "outline"} size="sm" onClick={() => setAutoRefresh(!autoRefresh)}>{autoRefresh ? "● Live ON" : "Live OFF"}</Button>
           {instruments.map(s => (
-            <Button key={s} variant={symbol === s ? "default" : "outline"} size="sm" onClick={() => setSymbol(s)}>{s}</Button>
+            <Button key={s} variant={symbol === s ? "default" : "outline"} size="sm" className="font-mono h-8" onClick={() => setSymbol(s)}>{s}</Button>
           ))}
         </div>
       </div>
 
-      <Card>
+      <Card className="border-l-4 border-l-primary/30">
         <CardHeader className="flex flex-row justify-between items-center">
-          <CardTitle className="flex items-center gap-2">Expiries — Live from NSE {isLive && <span className="h-2 w-2 bg-emerald-500 rounded-full animate-pulse" />}</CardTitle>
+          <CardTitle className="flex items-center gap-2">Expiries <DataSourceBadge source={chain?.source || "DEMO"} compact /></CardTitle>
           <div className="flex gap-2">
             <Button variant={filter === "ALL" ? "default" : "outline"} size="sm" onClick={() => setFilter("ALL")}>All</Button>
             <Button variant={filter === "ITM" ? "default" : "outline"} size="sm" onClick={() => setFilter("ITM")}>ITM Calls</Button>

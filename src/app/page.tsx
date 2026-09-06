@@ -50,7 +50,8 @@ function LivePreview() {
   const nifty = data?.overview?.indices?.find((i: any) => i.symbol === "NIFTY") || data?.overview?.indices?.[0]
   const aiDirection = data?.ai?.ai?.direction || "SIDEWAYS"
   const aiConf = data?.ai?.ai?.confidence || 0
-  const isLive = data?.overview?.source === "LIVE" || data?.pcr?.callOi > 0
+  const isLive = data?.overview?.source === "LIVE"
+  const sourceLabel = isLive ? "LIVE NSE" : "FALLBACK DEMO"
 
   return (
     <div className="rounded-xl border bg-card/50 backdrop-blur shadow-2xl p-2">
@@ -64,10 +65,12 @@ function LivePreview() {
               {nifty ? `${nifty.symbol} • ${nifty.ltp?.toFixed(2)} (${nifty.changePercent?.toFixed(2)}%)` : "Loading..."} 
               {data?.pcr ? ` • PCR ${data.pcr.pcr?.toFixed(2)}` : ""} 
               {data?.ai ? ` • ${aiDirection} ${aiConf}%` : ""}
+              {" • "}{sourceLabel}
             </span>
           </div>
-          <Badge variant={isLive ? "default" : "demo"} className="text-[10px]">
-            {isLive ? "LIVE NSE" : "DEMO"} • Real-time
+          <Badge variant={isLive ? "default" : "outline"} className={isLive ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 text-[10px]" : "bg-amber-500/10 text-amber-700 border-amber-500/20 text-[10px]"}>
+            <span className={`h-1.5 w-1.5 rounded-full mr-1 ${isLive ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
+            {sourceLabel} • Real-time
           </Badge>
         </div>
         <div className="grid grid-cols-12 gap-0 text-xs">

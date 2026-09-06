@@ -3,8 +3,9 @@ import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, Cell } from "recharts"
-import { TrendingUp, BarChart3, Target, Award, AlertTriangle } from "lucide-react"
+import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts"
+import { BarChart3, Award } from "lucide-react"
+import { DataSourceIndicator, DataSourceBadge } from "@/components/fno/data-source-indicator"
 
 export default function BacktestPage() {
   const [symbol, setSymbol] = useState("NIFTY")
